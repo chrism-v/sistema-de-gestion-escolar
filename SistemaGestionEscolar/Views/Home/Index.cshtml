@@ -1,0 +1,110 @@
+﻿@model SistemaGestionEscolar.Controllers.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="fas fa-tachometer-alt me-2"></i>Dashboard</h1>
+            <div class="text-muted">
+                <i class="fas fa-calendar me-1"></i>
+                @Model.FechaActual.ToString("dddd, dd 'de' MMMM 'de' yyyy", new System.Globalization.CultureInfo("es-ES"))
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary mb-3">
+            <div class="card-header">
+                <i class="fas fa-users me-2"></i>Padres Registrados
+            </div>
+            <div class="card-body">
+                <h4 class="card-title">@Model.TotalEventosHoy</h4>
+                <p class="card-text">Total en el sistema</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success mb-3">
+            <div class="card-header">
+                <i class="fas fa-calendar me-2"></i>Eventos Hoy
+            </div>
+            <div class="card-body">
+                <h4 class="card-title">@Model.TotalEventosHoy</h4>
+                <p class="card-text">Programados para hoy</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-info mb-3">
+            <div class="card-header">
+                <i class="fas fa-clipboard-check me-2"></i>Asistencias Hoy
+            </div>
+            <div class="card-body">
+                <h4 class="card-title">@Model.TotalAsistenciasHoy</h4>
+                <p class="card-text">Registradas hoy</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning mb-3">
+            <div class="card-header">
+                <i class="fas fa-percentage me-2"></i>% Asistencia
+            </div>
+            <div class="card-body">
+                <h4 class="card-title">@Model.PorcentajeAsistenciaGeneral.ToString("F1")%</h4>
+                <p class="card-text">Promedio general</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-chart-line me-2"></i>Accesos Rápidos</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <a href="@Url.Action("Create", "Padres")" class="btn btn-outline-primary btn-lg w-100">
+                            <i class="fas fa-user-plus d-block mb-2" style="font-size: 2rem;"></i>
+                            Registrar Padre
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="@Url.Action("Create", "Eventos")" class="btn btn-outline-success btn-lg w-100">
+                            <i class="fas fa-calendar-plus d-block mb-2" style="font-size: 2rem;"></i>
+                            Crear Evento
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="@Url.Action("Registro", "Asistencias")" class="btn btn-outline-info btn-lg w-100">
+                            <i class="fas fa-clipboard-check d-block mb-2" style="font-size: 2rem;"></i>
+                            Tomar Asistencia
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-info-circle me-2"></i>Información del Sistema</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li><strong>Usuario:</strong> @User.Identity.Name</li>
+                    <li><strong>Rol:</strong> @User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value</li>
+                    <li><strong>Último acceso:</strong> @DateTime.Now.ToString("dd/MM/yyyy HH:mm")</li>
+                    <li><strong>Versión:</strong> 1.0.0</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

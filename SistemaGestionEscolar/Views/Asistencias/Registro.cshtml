@@ -1,0 +1,204 @@
+﻿@model SistemaGestionEscolar.Models.ViewModels.RegistroAsistenciaViewModel
+@{
+    ViewData["Title"] = "Registro de Asistencias";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-clipboard-check me-2"></i>Registro de Asistencias</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        <i class="fas fa-search me-1"></i>Consultar Asistencias
+    </a>
+</div>
+
+<!-- Selección de Evento -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5><i class="fas fa-calendar me-2"></i>Seleccionar Evento</h5>
+    </div>
+    <div class="card-body">
+        <form method="get">
+            <div class="row align-items-end">
+                <div class="col-md-8">
+                    <label for="eventoId" class="form-label">Evento</label>
+                    <select name="eventoId" id="eventoId" class="form-select">
+                        <option value="">-- Seleccione un evento --</option>
+                        @foreach (var evento in ViewBag.Eventos as List<SelectListItem>)
+                        {
+                            <option value="@evento.Value" selected="@(evento.Value == Model.EventoId.ToString())">
+                                @evento.Text
+                            </option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search me-1"></i>Cargar Participantes
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model.EventoId > 0)
+{
+    <!-- Información del Evento -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5><i class="fas fa-info-circle me-2"></i>@Model.EventoNombre</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <strong><i class="fas fa-calendar me-1"></i>Fecha:</strong> @Model.EventoFecha.ToString("dd/MM/yyyy")
+                </div>
+                <div class="col-md-4">
+                    <strong><i class="fas fa-map-marker-alt me-1"></i>Lugar:</strong> @Model.EventoLugar
+                </div>
+                <div class="col-md-4">
+                    <strong><i class="fas fa-users me-1"></i>Participantes:</strong> @Model.DetallesAsistencia.Count
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Registro de Asistencias -->
+    <form asp-action="Registro" method="post">
+        <input asp-for="EventoId" type="hidden" />
+        <input asp-for="EventoNombre" type="hidden" />
+
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5><i class="fas fa-list me-2"></i>Lista de Asistencia</h5>
+                    <div>
+                        <button type="button" class="btn btn-outline-success btn-sm" onclick="marcarTodos('Presente')">
+                            <i class="fas fa-check me-1"></i>Marcar Todos Presentes
+                        </button>
+                        <button type="button" class="btn btn-outline-danger btn-sm" onclick="marcarTodos('Ausente')">
+                            <i class="fas fa-times me-1"></i>Marcar Todos Ausentes
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Carnet</th>
+                                <th>Alumno</th>
+                                <th>Nivel/Sección</th>
+                                <th>Padre/Encargado</th>
+                                <th>DUI</th>
+                                <th>Estado</th>
+                                <th>Observaciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (int i = 0; i < Model.DetallesAsistencia.Count; i++)
+                            {
+                                <tr class="@(Model.DetallesAsistencia[i].YaRegistrado ? "table-warning" : "")">
+                                    <td>
+                                        <strong>@Model.DetallesAsistencia[i].AlumnoCarnet</strong>
+                                        <input asp-for="DetallesAsistencia[i].PadreId" type="hidden" />
+                                        <input asp-for="DetallesAsistencia[i].AlumnoId" type="hidden" />
+                                        <input asp-for="DetallesAsistencia[i].AlumnoCarnet" type="hidden" />
+                                    </td>
+                                    <td>@Model.DetallesAsistencia[i].AlumnoNombre</td>
+                                    <td>
+                                        <small>
+                                            @Model.DetallesAsistencia[i].NivelNombre -
+                                            @Model.DetallesAsistencia[i].SeccionNombre
+                                        </small>
+                                    </td>
+                                    <td>@Model.DetallesAsistencia[i].PadreNombre</td>
+                                    <td>@Model.DetallesAsistencia[i].PadreDui</td>
+                                    <td>
+                                        <select asp-for="DetallesAsistencia[i].Estado" class="form-select form-select-sm estado-select">
+                                            <option value="Presente" selected="@(Model.DetallesAsistencia[i].Estado == "Presente")">Presente</option>
+                                            <option value="Ausente" selected="@(Model.DetallesAsistencia[i].Estado == "Ausente")">Ausente</option>
+                                            <option value="Justificado" selected="@(Model.DetallesAsistencia[i].Estado == "Justificado")">Justificado</option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <input asp-for="DetallesAsistencia[i].Observaciones"
+                                               class="form-control form-control-sm"
+                                               placeholder="Observaciones..." />
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <small class="text-muted">
+                            <i class="fas fa-info-circle me-1"></i>
+                            Las filas amarillas indican asistencias ya registradas que serán actualizadas.
+                        </small>
+                    </div>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save me-1"></i>Guardar Asistencias
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+}
+else if (ViewBag.Eventos != null)
+{
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle me-2"></i>
+        Seleccione un evento para comenzar a registrar las asistencias.
+    </div>
+}
+
+@section Scripts {
+    <script>
+        // Función para marcar todos los estados
+        function marcarTodos(estado) {
+            $('.estado-select').val(estado);
+            actualizarColores();
+        }
+
+        // Actualizar colores según el estado seleccionado
+        function actualizarColores() {
+            $('.estado-select').each(function() {
+                var fila = $(this).closest('tr');
+                fila.removeClass('table-success table-danger table-warning');
+
+                switch($(this).val()) {
+                    case 'Presente':
+                        fila.addClass('table-success');
+                        break;
+                    case 'Ausente':
+                        fila.addClass('table-danger');
+                        break;
+                    case 'Justificado':
+                        fila.addClass('table-warning');
+                        break;
+                }
+            });
+        }
+
+        // Aplicar colores al cambiar estado
+        $(document).on('change', '.estado-select', function() {
+            actualizarColores();
+        });
+
+        // Aplicar colores al cargar la página
+        $(document).ready(function() {
+            actualizarColores();
+
+            // Auto-submit al cambiar evento
+            $('#eventoId').on('change', function() {
+                if (this.value) {
+                    $(this).closest('form').submit();
+                }
+            });
+        });
+    </script>
+}

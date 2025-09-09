@@ -1,0 +1,130 @@
+﻿@model IEnumerable<SistemaGestionEscolar.Models.DTOs.PadreDto>
+@{
+    ViewData["Title"] = "Padres de Familia";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-users me-2"></i>Padres de Familia</h1>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="fas fa-plus me-1"></i>Registrar Padre
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Nombre Completo</th>
+                            <th>DUI</th>
+                            <th>Teléfono</th>
+                            <th>Email</th>
+                            <th>Total Alumnos</th>
+                            <th>Estado</th>
+                            <th>Fecha Registro</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var padre in Model)
+                        {
+                            <tr>
+                                <td>@padre.NombreCompleto</td>
+                                <td>@padre.Dui</td>
+                                <td>@padre.Telefono</td>
+                                <td>@padre.Email</td>
+                                <td>
+                                    <span class="badge bg-info">@padre.TotalAlumnos</span>
+                                </td>
+                                <td>
+                                    @if (padre.Activo)
+                                    {
+                                        <span class="badge bg-success">Activo</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Inactivo</span>
+                                    }
+                                </td>
+                                <td>@padre.FechaRegistro.ToString("dd/MM/yyyy")</td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a asp-action="Details" asp-route-id="@padre.Id" class="btn btn-outline-info btn-sm" title="Ver Detalles">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a asp-action="Edit" asp-route-id="@padre.Id" class="btn btn-outline-primary btn-sm" title="Editar">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        @if (User.IsInRole("Administrador"))
+                                        {
+                                            <button type="button" class="btn btn-outline-danger btn-sm"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#deleteModal"
+                                                    data-id="@padre.Id"
+                                                    data-nombre="@padre.NombreCompleto"
+                                                    title="Desactivar">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <i class="fas fa-users text-muted" style="font-size: 4rem;"></i>
+                <h4 class="text-muted mt-3">No hay padres registrados</h4>
+                <p class="text-muted">Comience registrando el primer padre de familia</p>
+                <a asp-action="Create" class="btn btn-primary">
+                    <i class="fas fa-plus me-1"></i>Registrar Primer Padre
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Modal de confirmación para eliminar -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmar Desactivación</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                ¿Está seguro de que desea desactivar al padre <strong id="padreNombre"></strong>?
+                <br><small class="text-muted">Esta acción marcará al padre como inactivo pero mantendrá sus datos.</small>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <form id="deleteForm" method="post" style="display: inline;">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-danger">Desactivar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Configurar modal de eliminación
+        $('#deleteModal').on('show.bs.modal', function (event) {
+            var button = $(event.relatedTarget);
+            var padreId = button.data('id');
+            var padreNombre = button.data('nombre');
+
+            var modal = $(this);
+            modal.find('#padreNombre').text(padreNombre);
+            modal.find('#deleteForm').attr('action', '@Url.Action("Delete", "Padres")/' + padreId);
+        });
+    </script>
+}

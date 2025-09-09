@@ -1,0 +1,20 @@
+# Archivos y carpetas de Visual Studio
+.vs/
+*.vsidx
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Carpetas de compilación
+bin/
+obj/
+Debug/
+Release/
+
+# Archivos temporales
+*.cache
+*.db
+*.log
+*.pdb
+*.tmp

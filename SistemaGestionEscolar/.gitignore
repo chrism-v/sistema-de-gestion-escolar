@@ -1,0 +1,13 @@
+# Ignorar carpeta de Visual Studio
+.vs/
+*.vsidx
+*.suo
+*.user
+*.cache
+*.db
+*.log
+*.pdb
+
+# Ignorar binarios y builds
+bin/
+obj/
